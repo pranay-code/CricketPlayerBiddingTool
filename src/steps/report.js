@@ -26,7 +26,7 @@ export function renderReport(container) {
           return `
             <div class="report-player-row">
               <span class="rp-name">${p.name} <span class="badge ${getSpecialityClass(p.speciality)}" style="font-size:0.6rem;">${getSpecialityBadge(p.speciality)}</span></span>
-              <span class="rp-price">₹${e.price}</span>
+              <span class="rp-price">${e.randomSplit ? '🎲 Split (₹0)' : `₹${e.price}`}</span>
             </div>
           `;
         }).join('')}
@@ -71,8 +71,8 @@ export function renderReport(container) {
               <td style="font-weight:600;">${entry.playerName}</td>
               <td><span class="badge ${getSpecialityClass(entry.speciality)}" style="font-size:0.6rem;">${getSpecialityBadge(entry.speciality)}</span></td>
               <td>₹${state.basePrice}</td>
-              <td style="font-size:0.75rem;">${entry.bids.length > 0 ? entry.bids.map(b => `${b.team}: ₹${b.amount}`).join(' → ') : '—'}</td>
-              <td style="font-weight:700;color:${entry.finalPrice ? 'var(--accent-gold)' : 'var(--text-muted)'};">${entry.finalPrice ? `₹${entry.finalPrice}` : 'Unsold'}</td>
+              <td style="font-size:0.75rem;">${entry.randomSplit ? '🎲 Random Split' : (entry.bids.length > 0 ? entry.bids.map(b => `${b.team}: ₹${b.amount}`).join(' → ') : '—')}</td>
+              <td style="font-weight:700;color:${entry.wonBy ? (entry.randomSplit ? 'var(--accent-primary)' : 'var(--accent-gold)') : 'var(--text-muted)'};">${entry.wonBy ? (entry.randomSplit ? '₹0 (Split)' : `₹${entry.finalPrice}`) : 'Unsold'}</td>
               <td style="font-weight:600;">${entry.wonBy || '—'}</td>
             </tr>
           `).join('')}

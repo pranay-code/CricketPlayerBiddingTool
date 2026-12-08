@@ -50,7 +50,7 @@ export function generateReport(state) {
     team.roster.forEach(entry => {
       const p = state.players.find(pl => pl.id === entry.playerId);
       if (p && p.id !== team.captain) {
-        rows.push([`${p.name} (${getSpecialityBadge(p.speciality)})`, `Rs. ${entry.price}`]);
+        rows.push([`${p.name} (${getSpecialityBadge(p.speciality)})`, entry.randomSplit ? 'Random (Rs. 0)' : `Rs. ${entry.price}`]);
       }
     });
     
@@ -115,7 +115,7 @@ export function generateReport(state) {
     }
     
     // Event node circle
-    const nodeColor = event.finalPrice ? (event.wonBy === teamA.name ? teamAColor : teamBColor) : [150, 150, 150];
+    const nodeColor = event.wonBy ? (event.wonBy === teamA.name ? teamAColor : teamBColor) : [150, 150, 150];
     doc.setFillColor(...nodeColor);
     doc.circle(20, currentY, 3, 'F');
     
@@ -141,14 +141,14 @@ export function generateReport(state) {
     doc.text(`Base: Rs. ${state.basePrice}`, 35, currentY + 10);
 
     // Flow path logic
-    if (event.finalPrice) {
+    if (event.wonBy) {
       const winnerColor = event.wonBy === teamA.name ? teamAColor : teamBColor;
       doc.setTextColor(...winnerColor);
       doc.setFont('helvetica', 'bold');
-      doc.text(`SOLD TO: ${event.wonBy}`, pageWidth - 35, currentY + 3, { align: 'right' });
+      doc.text(`${event.randomSplit ? 'RANDOM SPLIT' : 'SOLD TO'}: ${event.wonBy}`, pageWidth - 35, currentY + 3, { align: 'right' });
       
-      doc.setFontSize(14);
-      doc.text(`Rs. ${event.finalPrice}`, pageWidth - 35, currentY + 12, { align: 'right' });
+      doc.setFontSize(event.randomSplit ? 11 : 14);
+      doc.text(event.randomSplit ? 'Rs. 0 (Split)' : `Rs. ${event.finalPrice}`, pageWidth - 35, currentY + 12, { align: 'right' });
       
       // Bidding steps visualization (show last 6 bids that fit)
       const maxBidChips = Math.min(event.bids.length, 6);
